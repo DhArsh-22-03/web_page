@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h2>📚 My Subjects</h2>
+
+    <input type="text" id="subjectName" placeholder="Enter subject" />
+    <button onclick="addSubject()">Add Subject</button>
+
+    <ul id="subjectList"></ul>
+
+    <button onclick="logout()">Logout</button>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+      const supabaseClient = supabase.createClient(
+        "https://oeybicirjtjsfaguybpv.supabase.co",
+        "sb_publishable_c_bRtqwTwJVESXdsqQYK7w_QELv2Fcm"
+      );
+
+      // 🔐 Check login
+      async function checkAuth() {
+        const {
+          data: { user },
+        } = await supabaseClient.auth.getUser();
+
+        if (!user) {
+          window.location.href = "index.html";
+        }
+
+        return user;
+      }
+
+      // 📥 Load subjects
+      async function loadSubjects() {
+        const user = await checkAuth();
+
+        const { data, error } = await supabaseClient
+          .from("subjects")
+          .select("*");
+
+        if (error) {
+          alert(error.message);
+          return;
+        }
+
+        const list = document.getElementById("subjectList");
+        list.innerHTML = "";
+
+        data.forEach((sub) => {
+          const li = document.createElement("li");
+          li.textContent = sub.name;
+          list.appendChild(li);
+        });
+      }
+
+      // ➕ Add subject (THIS WAS THE PROBLEM)
+      async function addSubject() {
+        const user = await checkAuth();
+        const name = document.getElementById("subjectName").value;
+
+        const { error } = await supabaseClient.from("subjects").insert({
+          name: name,
+          user_id: user.id, // ✅ THIS FIXES RLS ERROR
+        });
+
+        if (error) {
+          alert(error.message);
+        } else {
+          document.getElementById("subjectName").value = "";
+          loadSubjects();
+        }
+      }
+
+      // 🚪 Logout
+      async function logout() {
+        await supabaseClient.auth.signOut();
+        window.location.href = "index.html";
+      }
+
+      loadSubjects();
+    </script>
+  </body>
+</html>
+
+
+
+
+
+
+

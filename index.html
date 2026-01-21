@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+</head>
+<body>
+
+<h2>Login</h2>
+
+<input type="email" id="email" placeholder="Enter email"><br><br>
+<input type="password" id="password" placeholder="Enter password"><br><br>
+
+<button id="loginBtn">Login</button>
+<button id="signupBtn">Sign Up</button>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+<script>
+  const supabaseClient = supabase.createClient(
+    "https://oeybicirjtjsfaguybpv.supabase.co",
+    "sb_publishable_c_bRtqwTwJVESXdsqQYK7w_QELv2Fcm"
+  );
+
+  // LOGIN
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    console.log("LOGIN RESPONSE:", data, error);
+
+    if (error) {
+      alert(error.message);
+    } else {
+      // ✅ REDIRECT HAPPENS HERE
+      window.location.href = "dashboard.html";
+    }
+  });
+
+  // SIGN UP
+  document.getElementById("signupBtn").addEventListener("click", async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const { error } = await supabaseClient.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) {
+      alert(error.message);
+    } else {
+      alert("Signup successful! Now login.");
+    }
+  });
+</script>
+
+</body>
+</html>
+
+
+
